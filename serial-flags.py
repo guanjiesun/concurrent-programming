@@ -7,20 +7,20 @@ POP20_CC = 'CH IN US ID BR PK NG BD RU JP MX PH VN ET EG DE IR TR CD FR'.split(s
 BASE_URL = 'http://mp.ituring.com.cn/files/flags'
 DEST_DIR = Path('serial-downloaded')
 
-def save_flag(img, filename):
+def save_flag(img: bytes, filename: str) -> None:
     """保存国旗到指定文件"""
     (DEST_DIR / filename).write_bytes(img)
 
-def get_flag(cc):
+def get_flag(cc: str, client: httpx.Client) -> bytes:
     """通过 GET 请求获取一个国家的国旗"""
     url = f'{BASE_URL}/{cc}/{cc}.gif'.lower()
-    resp = httpx.get(url, timeout=6.1, follow_redirects=True)
+    resp = client.get(url, timeout=6.1, follow_redirects=True)
     resp.raise_for_status()
     return resp.content
 
-def download_one(cc):
+def download_one(cc: str, client: httpx.Client) -> None:
     """下载单个国家国旗并保存到文件"""
-    image = get_flag(cc)            # GET 请求获取图片
+    image = get_flag(cc, client)            # GET 请求获取图片
     save_flag(image, f'{cc}.gif')   # 保存图片到文件
     print(cc, end=' ', flush=True)  # 打印国家代码
 
@@ -29,8 +29,9 @@ def main() -> None:
     DEST_DIR.mkdir(exist_ok=True)
 
     start = time.perf_counter()
-    for cc in sorted(POP20_CC):
-        download_one(cc)
+    with httpx.Client() as client:
+        for cc in sorted(POP20_CC):
+            download_one(cc, client)
     end = time.perf_counter()
     count = len(POP20_CC)
 
