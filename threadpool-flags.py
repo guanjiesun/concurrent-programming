@@ -8,7 +8,7 @@ POP20_CC = 'CH IN US ID BR PK NG BD RU JP MX PH VN ET EG DE IR TR CD FR'.split(s
 BASE_URL = 'http://mp.ituring.com.cn/files/flags'
 DEST_DIR = Path('threadpool-downloaded')
 
-def save_flag(img, filename) -> None:
+def save_flag(img: bytes, filename: str) -> None:
     """保存图片到指定文件"""
     (DEST_DIR / filename).write_bytes(img)
 
@@ -19,12 +19,11 @@ def get_flag(cc: str, client: httpx.Client) -> bytes:
     resp.raise_for_status()
     return resp.content
 
-def download_one(cc: str, client: httpx.Client):
+def download_one(cc: str, client: httpx.Client) -> None:
     """下载并保存一个国旗"""
     image = get_flag(cc, client)
     save_flag(image, f'{cc}.gif')
     print(cc, end=' ', flush=True)
-    return cc
 
 def main() -> None:
     """使用线程池下载20个国家的国旗"""
