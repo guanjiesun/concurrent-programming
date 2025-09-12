@@ -15,9 +15,10 @@ def save_flag(img, filename) -> None:
 def get_flag(cc) -> bytes:
     """使用 HTTP GET 请求获取国旗"""
     url = f'{BASE_URL}/{cc}/{cc}.gif'.lower()
-    resp = httpx.get(url, timeout=6.1, follow_redirects=True)
-    resp.raise_for_status()
-    return resp.content
+    with httpx.Client() as client:
+        resp = client.get(url, timeout=6.1, follow_redirects=True)
+        resp.raise_for_status()
+        return resp.content
 
 def download_one(cc):
     """下载并保存一个国旗"""
