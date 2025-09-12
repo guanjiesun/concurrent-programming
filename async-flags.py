@@ -32,7 +32,7 @@ async def main():
 
     start = time.perf_counter()
     async with httpx.AsyncClient() as client:
-        # httpx.AsyncClient 是线程安全的异步客户端, 内部维护一个 TCP 连接池(也就是若干个 socket 文件描述符, 一个 socket fd表示一条 TCP 连接)
+        # httpx.AsyncClient 是线程安全的异步客户端, 内部维护一个 TCP 连接池(若干个socket对象)
         coros = [download_one(client, cc) for cc in sorted(POP20_CC)]  # 由协程对象构成的列表
         await asyncio.gather(*coros)                                   # gather 并发执行所有下载任务
     count = len(coros)
