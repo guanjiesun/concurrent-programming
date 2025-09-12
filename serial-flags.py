@@ -29,6 +29,7 @@ def main() -> None:
     DEST_DIR.mkdir(exist_ok=True)
 
     start = time.perf_counter()
+    # httpx.Client 是线程安全的异步客户端, 内部维护一个 TCP 连接池(若干个socket对象)
     with httpx.Client() as client:
         for cc in sorted(POP20_CC):
             download_one(cc, client)

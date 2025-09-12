@@ -30,7 +30,7 @@ def main() -> None:
     DEST_DIR.mkdir(exist_ok=True)
 
     start = time.perf_counter()
-    # httpx.Client 是线程安全的客户端, 内部维护一个 TCP 连接池(也就是若干个 socket 文件描述符, 一个 socket fd 表示一条 TCP 连接)
+    # httpx.Client 是线程安全的异步客户端, 内部维护一个 TCP 连接池(若干个socket对象)
     with httpx.Client() as client:
         with ThreadPoolExecutor() as executor:
             futures = [executor.submit(download_one, cc, client) for cc in sorted(POP20_CC)]
